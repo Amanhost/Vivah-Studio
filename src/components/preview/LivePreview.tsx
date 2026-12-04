@@ -1,0 +1,206 @@
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Download, Printer, ZoomIn, ZoomOut } from 'lucide-react';
+import { A4_WIDTH } from '@/constants/a4';
+import { useI18n } from '@/hooks/useI18n';
+import { downloadBiodataPdf, nextFrame } from '@/services/pdf';
+import { useBiodataStore } from '@/store/useBiodataStore';
+import { getTemplate } from '@/templates/registry';
+import { resolveTheme } from '@/utils/theme';
+import { buildViewModel } from '@/view/buildViewModel';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { PricingPlans } from '@/components/pricing/PricingPlans';
+import { fill } from '@/i18n';
+import { useEntitlement } from '@/hooks/useEntitlement';
+import { accessFor, consumeCredit, getEntitlement, replaceEntitlement } from '@/services/billing';
+import { isPremiumTemplate } from '@/templates/registry';
+
+export interface PreviewHandle {
+  download: () => Promise<void>;
+  print: () => Promise<void>;
+}
+
+export const LivePreview = forwardRef<PreviewHandle, { onNeedForm?: () => void }>(function LivePreview({ onNeedForm }, ref) {
+  const { t } = useI18n();
+  const biodata = useBiodataStore((state) => state.biodata);
+  const templateId = useBiodataStore((state) => state.templateId);
+  const overrides = useBiodataStore((state) => state.themeOverrides);
+  const language = useBiodataStore((state) => state.language);
+  const hidden = useBiodataStore((state) => state.hiddenSections);
+  const order = useBiodataStore((state) => state.sectionOrder);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(0.72);
+  const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState(0);
+  const [pageCount, setPageCount] = useState(1);
+  const [upgrade, setUpgrade] = useState(false);
+  const entitlement = useEntitlement();
+
+  const template = getTemplate(templateId);
+  const theme = resolveTheme(template.defaultTheme, overrides);
+  const view = useMemo(() => buildViewModel(biodata, language, hidden, order), [biodata, language, hidden, order]);
+  const Preview = template.Component;
+
+  function planLabel() {
+    if (!isPremiumTemplate(templateId)) return t('pricing.badgeIncluded');
+    if (entitlement.allAccessUntil && entitlement.allAccessUntil > Date.now()) {
+      return fill(t('pricing.until'), { date: new Date(entitlement.allAccessUntil).toLocaleDateString() });
+    }
+    if (entitlement.unlockedTemplates.includes(templateId)) return fill(t('pricing.unlocked'), { name: t(template.nameKey) });
+    if (entitlement.credits > 0) return fill(t('pricing.credits'), { count: entitlement.credits });
+    return t('pricing.badgePremium');
+  }
+
+  useEffect(() => {
+    const node = scrollerRef.current;
+    if (!node) return;
+    const fit = () => {
+      const next = Math.min(1, Math.max(0.35, (node.clientWidth - 28) / A4_WIDTH));
+      setZoom(next);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  async function withFullSize<T>(action: () => Promise<T>) {
+    const previous = zoom;
+    flushSync(() => setZoom(1));
+    await nextFrame();
+    await nextFrame();
+    try {
+      return await action();
+    } finally {
+      flushSync(() => setZoom(previous));
+    }
+  }
+
+  function permitExport(): { consumeCredit: boolean } | null {
+    const state = useBiodataStore.getState();
+    if (!state.biodata.personal.fullName.trim()) {
+      state.toast(t('error.nameForPdf'), 'error');
+      state.setStep(0);
+      onNeedForm?.();
+      return null;
+    }
+    const access = accessFor(getEntitlement(), state.templateId);
+    if (!access.allowed) {
+      setUpgrade(true);
+      return null;
+    }
+    return access;
+  }
+
+  function settleCredit(consume: boolean) {
+    if (!consume) return;
+    replaceEntitlement(consumeCredit(getEntitlement()));
+  }
+
+  async function download() {
+    const access = permitExport();
+    if (!access) return;
+    const state = useBiodataStore.getState();
+    setBusy(true);
+    try {
+      await withFullSize(async () => {
+        const pages = Array.from(rootRef.current?.querySelectorAll('.biodata-page') ?? []) as HTMLElement[];
+        if (!pages.length) throw new Error('empty');
+        await downloadBiodataPdf(pages, state.biodata.personal.fullName);
+      });
+      settleCredit(access.consumeCredit);
+      useBiodataStore.getState().toast(t('toast.downloaded'), 'success');
+    } catch {
+      useBiodataStore.getState().toast(t('error.pdf'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function print() {
+    const access = permitExport();
+    if (!access) return;
+    await withFullSize(async () => {
+      document.documentElement.classList.add('is-printing');
+      window.print();
+      document.documentElement.classList.remove('is-printing');
+    });
+    settleCredit(access.consumeCredit);
+  }
+
+  useImperativeHandle(ref, () => ({ download, print }));
+
+  useEffect(() => {
+    const count = rootRef.current?.querySelectorAll('.biodata-page').length || 1;
+    setPageCount((current) => (current === count ? current : count));
+  });
+
+  return (
+    <div className="editor-preview flex h-full min-h-0 flex-col bg-[#ebe4da]">
+      <div className="no-print flex flex-wrap items-center gap-2 border-b border-ink/10 px-2 py-2 sm:px-3">
+        <Button onClick={() => void download()} disabled={busy}>
+          <Download size={16} aria-hidden />
+          {busy ? t('editor.preparing') : t('common.download')}
+        </Button>
+        <Button variant="secondary" onClick={() => void print()} disabled={busy}>
+          <Printer size={16} aria-hidden />
+          {t('common.print')}
+        </Button>
+        <Button variant="ghost" aria-label={t('common.zoomOut')} onClick={() => setZoom((value) => Math.max(0.35, Number((value - 0.1).toFixed(2))))}>
+          <ZoomOut size={16} />
+        </Button>
+        <Button variant="ghost" aria-label={t('common.zoomIn')} onClick={() => setZoom((value) => Math.min(1.3, Number((value + 0.1).toFixed(2))))}>
+          <ZoomIn size={16} />
+        </Button>
+        <span className="text-xs text-ink/60">{Math.round(zoom * 100)}%</span>
+        <span className="text-xs text-ink/60">{planLabel()}</span>
+        <div className="ml-auto flex items-center gap-2 text-sm">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              const next = Math.max(0, page - 1);
+              setPage(next);
+              rootRef.current?.querySelectorAll('.biodata-page')[next]?.scrollIntoView({ block: 'start' });
+            }}
+          >
+            {t('common.back')}
+          </Button>
+          <span>
+            {t('common.page')} {Math.min(page + 1, pageCount)} {t('common.of')} {pageCount}
+          </span>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              const total = rootRef.current?.querySelectorAll('.biodata-page').length ?? 1;
+              const next = Math.min(total - 1, page + 1);
+              setPage(next);
+              rootRef.current?.querySelectorAll('.biodata-page')[next]?.scrollIntoView({ block: 'start' });
+            }}
+          >
+            {t('common.next')}
+          </Button>
+        </div>
+      </div>
+      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-auto p-2 sm:p-4">
+        <div style={{ width: A4_WIDTH * zoom }}>
+          <div ref={rootRef} className="preview-zoom" style={{ transform: `scale(${zoom})`, transformOrigin: 'top left' }}>
+            <Preview view={view} theme={theme} language={language} />
+          </div>
+        </div>
+      </div>
+      {upgrade ? (
+        <Modal title={t('pricing.lockedTitle')} onClose={() => setUpgrade(false)} wide>
+          <p className="mb-4 text-sm leading-6 text-ink/75">{fill(t('pricing.lockedBody'), { name: t(template.nameKey) })}</p>
+          <PricingPlans initialTemplateId={templateId} onActivated={() => setUpgrade(false)} />
+        </Modal>
+      ) : null}
+      {busy ? (
+        <div className="no-print fixed inset-0 z-40 flex items-center justify-center bg-ink/40">
+          <p className="rounded-full bg-white px-5 py-3 text-sm">{t('editor.preparing')}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+});

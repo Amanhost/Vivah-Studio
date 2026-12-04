@@ -1,0 +1,47 @@
+export type PhotoPosition = 'left' | 'center' | 'right';
+export type PhotoSize = 'sm' | 'md' | 'lg';
+export type SectionSpacing = 'compact' | 'normal' | 'relaxed';
+export type BorderStyle = 'none' | 'solid' | 'double' | 'ornate';
+export type DividerStyle = 'none' | 'line' | 'double' | 'dots';
+
+export interface ThemeSettings {
+  primaryColor: string;
+  secondaryColor: string;
+  backgroundColor: string;
+  textColor: string;
+  borderColor: string;
+  fontFamily: string;
+  headingFont: string;
+  bodySize: number;
+  headingSize: number;
+  photoPosition: PhotoPosition;
+  photoSize: PhotoSize;
+  sectionSpacing: SectionSpacing;
+  borderStyle: BorderStyle;
+  dividerStyle: DividerStyle;
+  showPhoto: boolean;
+  showDecorations: boolean;
+}
+
+export const FONT_OPTIONS = [
+  'Playfair Display',
+  'Cormorant Garamond',
+  'Libre Baskerville',
+  'EB Garamond',
+  'Lora',
+  'Cinzel',
+  'Fraunces',
+  'Inter',
+  'Source Sans 3',
+  'Poppins',
+  'Outfit',
+  'Mukta',
+  'Noto Sans Devanagari',
+  'Tiro Devanagari Hindi',
+] as const;
+
+export const DEVANAGARI_FONTS = new Set<string>([
+  'Mukta',
+  'Noto Sans Devanagari',
+  'Tiro Devanagari Hindi',
+]);
