@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ChevronDown, ChevronUp, Plus, RotateCcw } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Plus, RotateCcw } from 'lucide-react';
 import { COMPLEXIONS, DIETS, GENDERS, MANGLIK, MARITAL, NAKSHATRAS, RASHIS } from '@/constants/options';
 import { emptySheet } from '@/data/emptyBiodata';
 import { fieldDef, readField, SIMPLE_FIELDS, type FieldDef, type FieldOptions } from '@/data/simpleFields';
@@ -40,8 +40,8 @@ export function SimpleForm({ onPreview }: { onPreview: () => void }) {
   const [customLabel, setCustomLabel] = useState('');
   const [nameError, setNameError] = useState('');
 
-  const shown = sheet.fieldOrder.filter((key) => fieldDef(key)?.step === step || sheet.customFields.some((field) => field.id === key && field.step === step));
-  const available = SIMPLE_FIELDS.filter((field) => field.step === step && !sheet.fieldOrder.includes(field.key));
+  const shown = sheet.fieldOrder.filter((key) => !sheet.omittedFields.includes(key) && (fieldDef(key)?.step === step || sheet.customFields.some((field) => field.id === key && field.step === step)));
+  const available = SIMPLE_FIELDS.filter((field) => field.step === step && !shown.includes(field.key));
 
   function write(key: string, value: string) {
     const state = useBiodataStore.getState();
@@ -100,16 +100,26 @@ export function SimpleForm({ onPreview }: { onPreview: () => void }) {
     setSheet({ fieldOrder: next });
   }
 
-  function toggleIncluded(key: string, included: boolean) {
-    const omitted = new Set(sheet.omittedFields);
-    if (included) omitted.delete(key);
-    else omitted.add(key);
-    setSheet({ omittedFields: [...omitted] });
+  function hideField(key: string) {
+    if (key === 'fullName') return;
+    if (sheet.customFields.some((field) => field.id === key)) {
+      setSheet({
+        fieldOrder: sheet.fieldOrder.filter((item) => item !== key),
+        customFields: sheet.customFields.filter((field) => field.id !== key),
+      });
+      return;
+    }
+    setSheet({
+      omittedFields: [...new Set([...sheet.omittedFields, key])],
+      fieldOrder: sheet.fieldOrder.filter((item) => item !== key),
+    });
   }
 
   function addKnown(field: FieldDef) {
-    if (sheet.fieldOrder.includes(field.key)) return;
-    setSheet({ fieldOrder: [...sheet.fieldOrder, field.key] });
+    setSheet({
+      fieldOrder: sheet.fieldOrder.includes(field.key) ? sheet.fieldOrder : [...sheet.fieldOrder, field.key],
+      omittedFields: sheet.omittedFields.filter((item) => item !== field.key),
+    });
   }
 
   function addCustom() {
@@ -134,122 +144,128 @@ export function SimpleForm({ onPreview }: { onPreview: () => void }) {
     else onPreview();
   }
 
+  const inputClass = 'w-full bg-white px-3 py-2.5 text-sm text-[#374151] outline-none';
+
   return (
-    <div className="space-y-4">
-      <ol className="grid grid-cols-3 gap-2">
+    <div className="bg-white">
+      <div className="flex border-b border-[#e5e7eb]">
         {STEPS.map((item, index) => (
-          <li key={item}>
-            <button
-              type="button"
-              className={`w-full rounded-full px-2 py-2 text-xs sm:text-sm ${index === stepIndex ? 'bg-wine text-white' : 'bg-white text-ink/70'}`}
-              onClick={() => setStep(index)}
-            >
-              {index + 1}. {t(`simple.step.${item}`)}
-            </button>
-          </li>
+          <button
+            key={item}
+            type="button"
+            className={`px-3 py-2 text-sm ${index === stepIndex ? 'border-b-2 border-[#2563eb] font-semibold text-[#111827]' : 'text-[#6b7280]'}`}
+            onClick={() => setStep(index)}
+          >
+            {t(`simple.heading.${item}`)}
+          </button>
         ))}
-      </ol>
-
-      {step === 'basic' ? (
-        <div className="space-y-3 rounded-3xl bg-white p-4">
-          <p className="text-sm font-medium">{t('simple.language')}</p>
-          <div className="flex flex-wrap gap-2">
-            {LANGUAGES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`rounded-full border px-3 py-1 text-sm ${language === item.id ? 'border-wine bg-wine text-white' : 'border-ink/15 bg-white'}`}
-                onClick={() => setLanguage(item.id as Language)}
-              >
-                {item.native}
-              </button>
-            ))}
-          </div>
-          <label className="block text-sm font-medium">
-            {t('simple.title')}
-            <input className="mt-1 w-full rounded-2xl border border-ink/15 px-3 py-2" value={draftName === UNTITLED_DRAFT ? '' : draftName} placeholder={t('common.untitled')} onChange={(event) => setDraftName(event.target.value)} />
-          </label>
-          <label className="block text-sm font-medium">
-            {t('simple.godName')}
-            <input className="mt-1 w-full rounded-2xl border border-ink/15 px-3 py-2" value={sheet.godName} placeholder="|| Shree Ganeshay Namah ||" onChange={(event) => setSheet({ godName: event.target.value })} />
-          </label>
-          <PhotoField />
-        </div>
-      ) : null}
-
-      <div className="space-y-3">
-        {shown.map((key) => {
-          const known = fieldDef(key);
-          const custom = sheet.customFields.find((field) => field.id === key);
-          const label = known ? t(known.label) : custom?.label ?? key;
-          const included = !sheet.omittedFields.includes(key);
-          const value = readField(biodata, key);
-          return (
-            <div key={key} className="rounded-3xl bg-white p-3">
-              <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-sm font-medium">{label}{known?.required ? ' *' : ''}</span>
-                <span className="flex items-center gap-2 text-xs text-ink/70">
-                  <label className="flex items-center gap-1">
-                    <input type="checkbox" checked={included} onChange={(event) => toggleIncluded(key, event.target.checked)} />
-                    {t('simple.include')}
-                  </label>
-                  <button type="button" aria-label={t('design.moveUp')} onClick={() => move(key, -1)}><ChevronUp size={16} /></button>
-                  <button type="button" aria-label={t('design.moveDown')} onClick={() => move(key, 1)}><ChevronDown size={16} /></button>
-                </span>
-              </div>
-              {known?.input === 'select' && known.options ? (
-                <select className="w-full rounded-2xl border border-ink/15 px-3 py-2 text-sm" value={value} aria-label={label} onChange={(event) => write(key, event.target.value)}>
-                  <option value="">{t('ph.select')}</option>
-                  {known.options === 'rashi' || known.options === 'nakshatra'
-                    ? OPTION_LIST[known.options].map((option) => <option key={option} value={option}>{t(`${known.options}.${option}`)}</option>)
-                    : known.options === 'complexion' || known.options === 'gender' || known.options === 'marital' || known.options === 'diet' || known.options === 'manglik'
-                      ? OPTION_LIST[known.options].map((option) => <option key={option} value={option}>{t(`option.${known.options === 'marital' ? 'marital' : known.options}.${option}`)}</option>)
-                      : null}
-                </select>
-              ) : known?.input === 'textarea' || (!known && custom) ? (
-                <textarea className="min-h-20 w-full rounded-2xl border border-ink/15 px-3 py-2 text-sm" value={value} aria-label={label} onChange={(event) => write(key, event.target.value)} />
-              ) : (
-                <input className="w-full rounded-2xl border border-ink/15 px-3 py-2 text-sm" type={known?.input === 'date' ? 'date' : 'text'} value={value} aria-label={label} onChange={(event) => write(key, event.target.value)} />
-              )}
-              {known?.required && nameError ? <p className="mt-1 text-xs text-red-700">{nameError}</p> : null}
-            </div>
-          );
-        })}
       </div>
 
-      {adding ? (
-        <div className="flex gap-2">
-          <input className="flex-1 rounded-2xl border border-ink/15 px-3 py-2 text-sm" value={customLabel} placeholder={t('simple.customLabel')} aria-label={t('simple.customLabel')} onChange={(event) => setCustomLabel(event.target.value)} />
-          <Button onClick={addCustom}>{t('simple.add')}</Button>
+      <div className="px-1 py-4">
+        <h2 className="text-2xl font-semibold text-[#111827]">{t(`simple.heading.${step}`)}</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="inline-flex h-9 items-center gap-1 bg-[#2563eb] px-3 text-sm font-medium text-white" onClick={() => setAdding((open) => !open)}>
+            <Plus size={15} aria-hidden />
+            {t('simple.add')}
+          </button>
         </div>
-      ) : (
-        <Button variant="secondary" onClick={() => setAdding(true)}>
-          <Plus size={16} aria-hidden /> {t('simple.add')}
-        </Button>
-      )}
 
-      {available.length ? (
-        <div>
-          <p className="text-sm text-ink/60">{t('simple.more')}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+        {adding ? (
+          <div className="mt-3 border border-[#d1d5db] bg-white">
             {available.map((field) => (
-              <button key={field.key} type="button" className="rounded-full border border-wine/30 px-3 py-1 text-sm text-wine" onClick={() => addKnown(field)}>
-                + {t(field.label)}
+              <button key={field.key} type="button" className="block w-full border-b border-[#e5e7eb] px-3 py-2 text-left text-sm hover:bg-[#f9fafb]" onClick={() => { addKnown(field); setAdding(false); }}>
+                {t(field.label)}
               </button>
             ))}
+            <div className="flex">
+              <input className="min-w-0 flex-1 px-3 py-2 text-sm outline-none" value={customLabel} placeholder={t('simple.customLabel')} aria-label={t('simple.customLabel')} onChange={(event) => setCustomLabel(event.target.value)} />
+              <button type="button" className="bg-[#2563eb] px-3 text-sm text-white" onClick={addCustom}>{t('simple.add')}</button>
+            </div>
+          </div>
+        ) : null}
+
+        {step === 'basic' ? (
+          <div className="mt-4 space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {LANGUAGES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`border px-3 py-1 text-sm ${language === item.id ? 'border-[#2563eb] bg-[#2563eb] text-white' : 'border-[#d1d5db] bg-white text-[#374151]'}`}
+                  onClick={() => setLanguage(item.id as Language)}
+                >
+                  {item.native}
+                </button>
+              ))}
+            </div>
+            <FieldCard label={t('simple.title')}>
+              <input className={inputClass} value={draftName === UNTITLED_DRAFT ? '' : draftName} placeholder={t('common.untitled')} onChange={(event) => setDraftName(event.target.value)} />
+            </FieldCard>
+            <FieldCard label={t('simple.godName')}>
+              <input className={inputClass} value={sheet.godName} placeholder="|| Shree Ganeshay Namah ||" onChange={(event) => setSheet({ godName: event.target.value })} />
+            </FieldCard>
+            <PhotoField />
+          </div>
+        ) : null}
+
+        <div className="mt-4 space-y-4">
+          {shown.map((key, index) => {
+            const known = fieldDef(key);
+            const custom = sheet.customFields.find((field) => field.id === key);
+            const label = known ? t(known.label) : custom?.label ?? key;
+            const value = readField(biodata, key);
+            return (
+              <div key={key} className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <FieldCard label={label}>
+                    {known?.input === 'select' && known.options ? (
+                      <select className={inputClass} value={value} aria-label={label} onChange={(event) => write(key, event.target.value)}>
+                        <option value="">{t('ph.select')}</option>
+                        {known.options === 'rashi' || known.options === 'nakshatra'
+                          ? OPTION_LIST[known.options].map((option) => <option key={option} value={option}>{t(`${known.options}.${option}`)}</option>)
+                          : known.options === 'complexion' || known.options === 'gender' || known.options === 'marital' || known.options === 'diet' || known.options === 'manglik'
+                            ? OPTION_LIST[known.options].map((option) => <option key={option} value={option}>{t(`option.${known.options === 'marital' ? 'marital' : known.options}.${option}`)}</option>)
+                            : null}
+                      </select>
+                    ) : known?.input === 'textarea' || (!known && custom) ? (
+                      <textarea className={`${inputClass} min-h-20`} value={value} aria-label={label} onChange={(event) => write(key, event.target.value)} />
+                    ) : (
+                      <input className={inputClass} type={known?.input === 'date' ? 'date' : 'text'} value={value} aria-label={label} placeholder={label} onChange={(event) => write(key, event.target.value)} />
+                    )}
+                  </FieldCard>
+                  {known?.required && nameError ? <p className="mt-1 text-xs text-red-700">{nameError}</p> : null}
+                </div>
+                <div className="flex w-7 flex-col items-center gap-2 pt-2 text-[#4b5563]">
+                  <button type="button" aria-label={t('design.moveUp')} disabled={index === 0} className="disabled:opacity-30" onClick={() => move(key, -1)}>▲</button>
+                  <button type="button" aria-label={t('design.moveDown')} disabled={index === shown.length - 1} className="disabled:opacity-30" onClick={() => move(key, 1)}>▼</button>
+                  {key === 'fullName' ? null : (
+                    <button type="button" aria-label={t('common.remove')} className="text-lg leading-none text-[#f0a3ad]" onClick={() => hideField(key)}>×</button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-6 flex items-center justify-between gap-2">
+          <button type="button" className="inline-flex items-center gap-1 text-sm text-[#6b7280]" onClick={() => clearForm()}>
+            <RotateCcw size={14} aria-hidden /> {t('simple.reset')}
+          </button>
+          <div className="flex gap-2">
+            {stepIndex > 0 ? <Button variant="secondary" onClick={() => setStep(stepIndex - 1)}>{t('common.back')}</Button> : null}
+            <Button onClick={next}>{stepIndex === 2 ? t('common.preview') : t('simple.next')}</Button>
           </div>
         </div>
-      ) : null}
-
-      <div className="flex items-center justify-between gap-2">
-        <button type="button" className="inline-flex items-center gap-1 text-sm text-ink/70" onClick={() => clearForm()}>
-          <RotateCcw size={14} aria-hidden /> {t('simple.reset')}
-        </button>
-        <div className="flex gap-2">
-          {stepIndex > 0 ? <Button variant="secondary" onClick={() => setStep(stepIndex - 1)}>{t('common.back')}</Button> : null}
-          <Button onClick={next}>{stepIndex === 2 ? t('common.preview') : t('simple.next')}</Button>
-        </div>
       </div>
+    </div>
+  );
+}
+
+function FieldCard({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="border border-[#d1d5db] bg-white">
+      <div className="border-b border-[#e5e7eb] bg-[#f3f4f6] px-3 py-2 text-sm font-semibold text-[#111827]">{label}</div>
+      {children}
     </div>
   );
 }

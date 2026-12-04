@@ -14,7 +14,7 @@ import {
   formatRupees,
   type PaidPlanId,
 } from '@/services/billing';
-import { isPremiumTemplate, premiumTemplates } from '@/templates/registry';
+import { isPremiumTemplate, premiumTemplates, templateTitle } from '@/templates/registry';
 
 type ConfirmState = { plan: PaidPlanId; templateId: string | null };
 
@@ -62,7 +62,7 @@ export function PricingPlans({
                   className="w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-left text-sm disabled:opacity-60"
                   onClick={() => setConfirm({ plan: 'single', templateId: template.id })}
                 >
-                  <span className="font-medium">{t(template.nameKey)}</span>
+                  <span className="font-medium">{templateTitle(template, t)}</span>
                   <span className="mt-1 block text-xs text-ink/60">{unlocked ? t('pricing.already') : formatRupees(PLAN_PRICES.single)}</span>
                 </button>
               </li>
@@ -78,7 +78,7 @@ export function PricingPlans({
 
   if (confirm) {
     const template = premiumTemplates().find((item) => item.id === confirm.templateId);
-    const name = confirm.plan === 'single' && template ? t(template.nameKey) : t(`pricing.${confirm.plan}.name`);
+    const name = confirm.plan === 'single' && template ? templateTitle(template, t) : t(`pricing.${confirm.plan}.name`);
     const price = formatRupees(PLAN_PRICES[confirm.plan]);
     return (
       <div className="rounded-3xl bg-white p-5">

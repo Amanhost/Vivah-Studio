@@ -10,7 +10,7 @@ import { uid } from '@/utils/uid';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { TextInput } from '@/components/ui/Fields';
-import { getTemplate } from '@/templates/registry';
+import { getTemplate, templateTitle } from '@/templates/registry';
 
 export function DraftsPage() {
   const { t } = useI18n();
@@ -57,7 +57,7 @@ export function DraftsPage() {
               <div>
                 <h2 className="font-display text-2xl">{label(draft)}</h2>
                 <p className="text-sm text-ink/60">
-                  {draft.fullName || t('preview.yourName')} · {t(getTemplate(draft.templateId).nameKey)}
+                  {draft.fullName || t('preview.yourName')} · {templateTitle(getTemplate(draft.templateId), t)}
                 </p>
                 <p className="text-xs text-ink/50">
                   {t('drafts.updated')} {new Date(draft.updatedAt).toLocaleString()}

@@ -109,7 +109,7 @@ function Bootstrap() {
           <Route path="/editor" element={<EditorPage />} />
           <Route path="/templates" element={<TemplatesPage />} />
           <Route path="/pricing" element={<PricingPage />} />
-          <Route path="/customize" element={<EditorPage initialPanel="design" />} />
+          <Route path="/customize" element={<EditorPage initialPanel="colors" />} />
           <Route path="/preview" element={<EditorPage initialPanel="details" />} />
           <Route path="/drafts" element={<DraftsPage />} />
           <Route path="/about" element={<AboutPage />} />

@@ -5,7 +5,7 @@ import { A4_WIDTH } from '@/constants/a4';
 import { useI18n } from '@/hooks/useI18n';
 import { downloadBiodataPdf, nextFrame } from '@/services/pdf';
 import { useBiodataStore } from '@/store/useBiodataStore';
-import { getTemplate } from '@/templates/registry';
+import { getTemplate, templateTitle } from '@/templates/registry';
 import { resolveTheme } from '@/utils/theme';
 import { buildViewModel } from '@/view/buildViewModel';
 import { Button } from '@/components/ui/Button';
@@ -49,7 +49,7 @@ export const LivePreview = forwardRef<PreviewHandle, { onNeedForm?: () => void }
     if (entitlement.allAccessUntil && entitlement.allAccessUntil > Date.now()) {
       return fill(t('pricing.until'), { date: new Date(entitlement.allAccessUntil).toLocaleDateString() });
     }
-    if (entitlement.unlockedTemplates.includes(templateId)) return fill(t('pricing.unlocked'), { name: t(template.nameKey) });
+    if (entitlement.unlockedTemplates.includes(templateId)) return fill(t('pricing.unlocked'), { name: templateTitle(template, t) });
     if (entitlement.credits > 0) return fill(t('pricing.credits'), { count: entitlement.credits });
     return t('pricing.badgePremium');
   }
@@ -194,7 +194,7 @@ export const LivePreview = forwardRef<PreviewHandle, { onNeedForm?: () => void }
       </div>
       {upgrade ? (
         <Modal title={t('pricing.lockedTitle')} onClose={() => setUpgrade(false)} wide>
-          <p className="mb-4 text-sm leading-6 text-ink/75">{fill(t('pricing.lockedBody'), { name: t(template.nameKey) })}</p>
+          <p className="mb-4 text-sm leading-6 text-ink/75">{fill(t('pricing.lockedBody'), { name: templateTitle(template, t) })}</p>
           <PricingPlans initialTemplateId={templateId} onActivated={() => setUpgrade(false)} />
         </Modal>
       ) : null}

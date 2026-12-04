@@ -34,6 +34,8 @@ interface BiodataState {
   lastSavedAt: string | null;
   formVersion: number;
   toasts: ToastMessage[];
+  designPast: DesignSnap[];
+  designFuture: DesignSnap[];
   setPersonal: (patch: Partial<PersonalInfo>) => void;
   setFamily: (patch: Partial<FamilyInfo>) => void;
   setEducation: (records: EducationRecord[]) => void;
@@ -51,6 +53,9 @@ interface BiodataState {
   setDraftName: (name: string) => void;
   toggleSection: (sectionId: SectionId, hidden: boolean) => void;
   moveSection: (sectionId: SectionId, direction: -1 | 1) => void;
+  setSectionOrder: (order: SectionId[]) => void;
+  undoDesign: () => void;
+  redoDesign: () => void;
   loadSample: () => void;
   clearForm: () => void;
   startNew: () => void;
@@ -61,6 +66,26 @@ interface BiodataState {
   toast: (message: string, tone?: ToastMessage['tone']) => void;
   dismissToast: (id: string) => void;
   toDraft: () => Draft;
+}
+
+interface DesignSnap {
+  templateId: string;
+  themeOverrides: Partial<ThemeSettings>;
+  sectionOrder: SectionId[];
+  hiddenSections: SectionId[];
+}
+
+function designSnap(state: { templateId: string; themeOverrides: Partial<ThemeSettings>; sectionOrder: SectionId[]; hiddenSections: SectionId[] }): DesignSnap {
+  return {
+    templateId: state.templateId,
+    themeOverrides: { ...state.themeOverrides },
+    sectionOrder: [...state.sectionOrder],
+    hiddenSections: [...state.hiddenSections],
+  };
+}
+
+function rememberDesign(get: () => BiodataState, set: (partial: Partial<BiodataState>) => void) {
+  set({ designPast: [...get().designPast, designSnap(get())].slice(-30), designFuture: [] });
 }
 
 function preferredLanguage(): Language {
@@ -123,6 +148,8 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
   lastSavedAt: null,
   formVersion: 0,
   toasts: [],
+  designPast: [],
+  designFuture: [],
   setPersonal: (patch) => {
     const next = mergeSection(get().biodata.personal, patch);
     if (!next) return;
@@ -168,8 +195,13 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
     if (JSON.stringify(next) === JSON.stringify(current)) return;
     touch(set, { biodata: { ...get().biodata, sheet: next } });
   },
-  setTemplate: (templateId) => touch(set, { templateId }),
+  setTemplate: (templateId) => {
+    if (templateId === get().templateId) return;
+    rememberDesign(get, set);
+    touch(set, { templateId });
+  },
   setTheme: (patch) => {
+    rememberDesign(get, set);
     const next = { ...get().themeOverrides };
     for (const [key, value] of Object.entries(patch) as [keyof ThemeSettings, ThemeSettings[keyof ThemeSettings] | undefined][]) {
       if (value === undefined) delete next[key];
@@ -177,7 +209,10 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
     }
     touch(set, { themeOverrides: next });
   },
-  resetTheme: () => touch(set, { themeOverrides: {} }),
+  resetTheme: () => {
+    rememberDesign(get, set);
+    touch(set, { themeOverrides: {} });
+  },
   setLanguage: (language) => {
     try {
       localStorage.setItem(LANGUAGE_KEY, language);
@@ -189,6 +224,7 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
   setStep: (step) => set({ step }),
   setDraftName: (name) => touch(set, { draftName: name.trim() || UNTITLED_DRAFT }),
   toggleSection: (sectionId, hidden) => {
+    rememberDesign(get, set);
     const current = new Set(get().hiddenSections);
     if (hidden) current.add(sectionId);
     else current.delete(sectionId);
@@ -199,10 +235,39 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
     const index = order.indexOf(sectionId);
     const nextIndex = index + direction;
     if (index < 0 || nextIndex < 0 || nextIndex >= order.length) return;
+    rememberDesign(get, set);
     const swap = order[nextIndex];
     order[nextIndex] = sectionId;
     order[index] = swap;
     touch(set, { sectionOrder: order });
+  },
+  setSectionOrder: (order) => {
+    const next = normalizeSectionOrder(order);
+    if (next.join() === normalizeSectionOrder(get().sectionOrder).join()) return;
+    rememberDesign(get, set);
+    touch(set, { sectionOrder: next });
+  },
+  undoDesign: () => {
+    const past = get().designPast;
+    const previous = past[past.length - 1];
+    if (!previous) return;
+    set({
+      ...previous,
+      designPast: past.slice(0, -1),
+      designFuture: [...get().designFuture, designSnap(get())],
+      dirty: true,
+    });
+  },
+  redoDesign: () => {
+    const future = get().designFuture;
+    const next = future[future.length - 1];
+    if (!next) return;
+    set({
+      ...next,
+      designFuture: future.slice(0, -1),
+      designPast: [...get().designPast, designSnap(get())],
+      dirty: true,
+    });
   },
   loadSample: () => {
     const current = get();
@@ -219,6 +284,8 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
       themeOverrides: {},
       step: 0,
       dirty: true,
+      designPast: [],
+      designFuture: [],
       formVersion: current.formVersion + 1,
     });
   },
@@ -230,6 +297,8 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
       sectionOrder: [...SECTION_IDS],
       step: 0,
       dirty: true,
+      designPast: [],
+      designFuture: [],
       formVersion: current.formVersion + 1,
     });
   },
@@ -244,6 +313,8 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
       lastSavedAt: null,
       formVersion: get().formVersion + 1,
       toasts: get().toasts,
+      designPast: [],
+      designFuture: [],
     });
   },
   applyDraft: (draft) => {
@@ -269,6 +340,8 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
       hydrated: true,
       dirty: false,
       formVersion: get().formVersion + 1,
+      designPast: [],
+      designFuture: [],
     });
     try {
       localStorage.setItem(LAST_DRAFT_KEY, draft.id);

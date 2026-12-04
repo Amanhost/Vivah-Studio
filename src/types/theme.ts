@@ -5,6 +5,7 @@ export type PhotoSize = 'sm' | 'md' | 'lg';
 export type SectionSpacing = 'compact' | 'normal' | 'relaxed';
 export type BorderStyle = 'none' | 'solid' | 'double' | 'ornate';
 export type DividerStyle = 'none' | 'line' | 'double' | 'dots';
+export type BackgroundMotif = 'solid' | 'gradient' | 'paper' | 'floral' | 'geometric' | 'heritage';
 
 export interface ThemeSettings {
   primaryColor: string;
@@ -27,6 +28,8 @@ export interface ThemeSettings {
   dividerStyle: DividerStyle;
   showPhoto: boolean;
   showDecorations: boolean;
+  backgroundMotif?: BackgroundMotif;
+  pageMargin?: number;
 }
 
 export const FONT_OPTIONS = [

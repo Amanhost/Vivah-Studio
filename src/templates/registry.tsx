@@ -31,15 +31,31 @@ import { TwoColumnTemplate } from '@/templates/TwoColumn/TwoColumnTemplate';
 import type { TemplateProps } from '@/templates/types';
 import { GALLERY_STYLES } from '@/templates/gallery/galleryStyles';
 import { GallerySheet } from '@/templates/gallery/GallerySheet';
+import { STUDIO_DESIGNS } from '@/templates/studio/catalog';
+import { StudioSheet } from '@/templates/studio/StudioSheet';
 
 export interface TemplateDefinition {
   id: string;
-  nameKey: TranslationKey;
-  descriptionKey: TranslationKey;
+  nameKey?: TranslationKey;
+  descriptionKey?: TranslationKey;
+  /** Original display name for studio designs. */
+  label?: string;
+  blurb?: string;
   categoryKey: TranslationKey;
   supportsPhotoPosition: boolean;
   defaultTheme: ThemeSettings;
   Component: ComponentType<TemplateProps>;
+  thumbnail?: 'live' | 'swatch';
+}
+
+export function templateTitle(template: TemplateDefinition, translate: (key: string) => string): string {
+  if (template.label) return template.label;
+  return template.nameKey ? translate(template.nameKey) : template.id;
+}
+
+export function templateBlurb(template: TemplateDefinition, translate: (key: string) => string): string {
+  if (template.blurb) return template.blurb;
+  return template.descriptionKey ? translate(template.descriptionKey) : '';
 }
 
 export const TEMPLATES: TemplateDefinition[] = [
@@ -162,6 +178,18 @@ export const TEMPLATES: TemplateDefinition[] = [
       return <GallerySheet {...props} style={style} />;
     },
   })),
+  ...STUDIO_DESIGNS.map((design) => ({
+    id: design.id,
+    label: design.name,
+    blurb: design.blurb,
+    categoryKey: design.categoryKey,
+    supportsPhotoPosition: true,
+    defaultTheme: design.theme,
+    thumbnail: 'swatch' as const,
+    Component: function StudioTemplate(props: TemplateProps) {
+      return <StudioSheet {...props} design={design} />;
+    },
+  })),
 ];
 
 export function getTemplate(id: string): TemplateDefinition {
@@ -182,6 +210,7 @@ const PREMIUM_TEMPLATE_IDS = new Set([
   'regional',
   'photo',
   ...GALLERY_STYLES.map((style) => style.id),
+  ...STUDIO_DESIGNS.filter((design) => !design.free).map((design) => design.id),
 ]);
 
 export function isPremiumTemplate(id: string): boolean {
