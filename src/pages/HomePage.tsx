@@ -11,9 +11,6 @@ import { TemplatePicker } from '@/components/templates/TemplatePicker';
 import { PricingPlans } from '@/components/pricing/PricingPlans';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
-const SAMPLE_SCALE = 0.48;
-const SAMPLE_WIDTH = A4_WIDTH * SAMPLE_SCALE;
-const SAMPLE_HEIGHT = A4_HEIGHT * SAMPLE_SCALE;
 
 const FEATURES = [
   ['feature.templates.title', 'feature.templates.body', LayoutTemplate],
@@ -53,10 +50,16 @@ export function HomePage() {
             <li className="flex items-center gap-2"><CheckCircle2 size={16} /> {t('hero.print')}</li>
           </ul>
         </div>
-        <div className="mx-auto" style={{ width: SAMPLE_WIDTH }}>
+        <div className="mx-auto w-full max-w-[381px]">
           <p className="mb-2 inline-block border border-ink/15 bg-white px-2.5 py-1 text-xs text-ink/80">{t('hero.sampleLabel')}</p>
-          <div className="overflow-hidden border border-ink/10 bg-white shadow-card" style={{ width: SAMPLE_WIDTH, height: SAMPLE_HEIGHT }}>
-            <div style={{ width: A4_WIDTH, transform: `scale(${SAMPLE_SCALE})`, transformOrigin: 'top left' }}>
+          <div
+            className="relative w-full overflow-hidden border border-ink/10 bg-white shadow-card"
+            style={{ aspectRatio: `${A4_WIDTH} / ${A4_HEIGHT}`, containerType: 'inline-size' }}
+          >
+            <div
+              className="absolute left-0 top-0"
+              style={{ width: A4_WIDTH, transformOrigin: 'top left', transform: 'scale(calc(100cqw / 794px))' }}
+            >
               <Sample view={view} theme={sample.defaultTheme} language={language} />
             </div>
           </div>

@@ -53,9 +53,20 @@ function SectionBlock({ block, theme, design }: { block: ViewBlock; theme: Theme
     <Tx text={block.title} font={theme.headingFont} style={{ fontSize: 15, color: theme.primaryColor, letterSpacing: design.chrome === 'index' ? '0.14em' : '0.04em', textTransform: design.chrome === 'index' ? 'uppercase' : undefined }} />
   ) : null;
   const rows = block.rows.map((row) => (
-    <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: design.chrome === 'table' ? '4px 0' : '2px 0', borderBottom: design.chrome === 'table' ? `1px solid ${theme.borderColor}33` : undefined }}>
-      <Tx text={row.label} font={theme.fontFamily} style={{ color: theme.secondaryColor, fontSize: theme.bodySize }} />
-      <Tx text={row.value} font={theme.fontFamily} style={{ textAlign: 'right', fontSize: theme.bodySize }} />
+    <div
+      key={row.label}
+      className="biodata-field"
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 42%) minmax(0, 1fr)',
+        columnGap: 12,
+        alignItems: 'start',
+        padding: design.chrome === 'table' ? '4px 0' : '2px 0',
+        borderBottom: design.chrome === 'table' ? `1px solid ${theme.borderColor}33` : undefined,
+      }}
+    >
+      <Tx text={row.label} font={theme.fontFamily} style={{ color: theme.secondaryColor, fontSize: theme.bodySize, minWidth: 0 }} />
+      <Tx text={row.value} font={theme.fontFamily} style={{ textAlign: 'right', fontSize: theme.bodySize, minWidth: 0 }} />
     </div>
   ));
   const body = (

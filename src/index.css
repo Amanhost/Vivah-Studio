@@ -17,6 +17,23 @@ body,
   overflow-x: hidden;
 }
 
+html.pdf-capturing,
+html.pdf-capturing body {
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+.biodata-page {
+  width: 794px !important;
+  min-width: 794px !important;
+  max-width: 794px !important;
+  height: 1123px !important;
+}
+
+.biodata-field {
+  width: 100%;
+}
+
 body {
   margin: 0;
   min-height: 100vh;

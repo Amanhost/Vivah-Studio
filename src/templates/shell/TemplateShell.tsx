@@ -10,6 +10,54 @@ import { fontFor } from '@/utils/theme';
 import { fill, translate } from '@/i18n';
 import type { Language } from '@/types/language';
 
+export function FieldRow({
+  label,
+  value,
+  labelFont,
+  valueFont,
+  labelSize,
+  valueSize,
+  labelColor,
+  valueColor,
+  labelWidth = 170,
+  gap = 12,
+  labelStyle,
+  valueStyle,
+  borderBottom,
+}: {
+  label: string;
+  value: string;
+  labelFont: string;
+  valueFont: string;
+  labelSize: number;
+  valueSize: number;
+  labelColor?: string;
+  valueColor?: string;
+  labelWidth?: number;
+  gap?: number;
+  labelStyle?: CSSProperties;
+  valueStyle?: CSSProperties;
+  borderBottom?: string;
+}) {
+  return (
+    <div
+      className="biodata-field"
+      style={{
+        display: 'grid',
+        gridTemplateColumns: `minmax(0, ${labelWidth}px) minmax(0, 1fr)`,
+        columnGap: gap,
+        alignItems: 'start',
+        marginBottom: 4,
+        borderBottom,
+        padding: borderBottom ? '4px 0' : undefined,
+      }}
+    >
+      <Tx text={label} font={labelFont} style={{ fontSize: labelSize, color: labelColor, ...labelStyle }} />
+      <Tx text={value} font={valueFont} style={{ fontSize: valueSize, color: valueColor, minWidth: 0, ...valueStyle }} />
+    </div>
+  );
+}
+
 export function Tx({
   text,
   font,

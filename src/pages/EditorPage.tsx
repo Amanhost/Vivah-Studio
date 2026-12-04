@@ -65,7 +65,7 @@ export function EditorPage({ initialPanel = 'details' }: { initialPanel?: Panel 
   }
 
   return (
-    <div className="editor-shell flex min-h-0 flex-1 flex-col">
+    <div className="editor-shell flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col">
       <div className="no-print flex flex-col gap-2 border-b border-ink/10 bg-white px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center">
         <label className="min-w-0 text-sm sm:flex-1">
           <span className="sr-only">{t('field.draftName')}</span>
@@ -82,7 +82,14 @@ export function EditorPage({ initialPanel = 'details' }: { initialPanel?: Panel 
           <Button variant="ghost" disabled={!canUndo} onClick={() => undoDesign()}>{t('studio.undo')}</Button>
           <Button variant="ghost" disabled={!canRedo} onClick={() => redoDesign()}>{t('studio.redo')}</Button>
           <Button variant="secondary" onClick={() => void saveNow()}>{t('common.save')}</Button>
-          <Button onClick={() => void previewRef.current?.download()}>{t('studio.download')}</Button>
+          <Button
+            onClick={() => {
+              setMobile('preview');
+              void previewRef.current?.download();
+            }}
+          >
+            {t('studio.download')}
+          </Button>
           <Button
             variant="ghost"
             onClick={() => {
@@ -103,8 +110,8 @@ export function EditorPage({ initialPanel = 'details' }: { initialPanel?: Panel 
           {t('editor.previewTab')}
         </button>
       </div>
-      <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(280px,380px)_1fr] xl:grid-cols-[minmax(280px,360px)_1fr_300px]">
-        <section className={`editor-form no-print min-h-0 overflow-auto border-r border-ink/10 bg-canvas p-3 ${mobile === 'preview' ? 'hidden md:block' : ''}`}>
+      <div className="grid min-h-0 w-full min-w-0 max-w-full flex-1 md:grid-cols-[minmax(280px,380px)_minmax(0,1fr)] xl:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_300px]">
+        <section className={`editor-form no-print min-h-0 min-w-0 max-w-full overflow-auto border-r border-ink/10 bg-canvas p-3 ${mobile === 'preview' ? 'hidden md:block' : ''}`}>
           <div className="mb-3 flex gap-1 overflow-auto">
             {(['details', 'templates', 'presets', 'backgrounds', 'type', 'colors', 'sections', 'photo'] as Panel[]).map((item) => (
               <button
@@ -125,7 +132,7 @@ export function EditorPage({ initialPanel = 'details' }: { initialPanel?: Panel 
           {active === 'colors' || active === 'photo' ? <DesignPanel /> : null}
           {active === 'sections' ? <SectionSorter /> : null}
         </section>
-        <section className={`min-h-0 ${mobile === 'form' ? 'hidden md:block' : ''}`}>
+        <section className={`min-h-0 min-w-0 max-w-full ${mobile === 'form' ? 'hidden md:block' : ''}`}>
           <LivePreview
             ref={previewRef}
             onNeedForm={() => {

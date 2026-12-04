@@ -2,7 +2,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { Flourish } from '@/templates/art';
-import { PageMark, Portrait, Rule, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { FieldRow, PageMark, Portrait, Rule, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
 import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
@@ -20,12 +20,17 @@ function BlockView({ block, theme, width }: { block: ViewBlock; theme: TemplateP
       ) : null}
       <div>
         {block.rows.map((row) => (
-          <div key={row.label} style={{ display: 'flex', gap: 12, marginBottom: 4 }}>
-            <div style={{ width: 180, flex: 'none' }}>
-              <Tx text={row.label} font={theme.fontFamily} style={{ fontSize: theme.bodySize - 1, color: theme.primaryColor }} />
-            </div>
-            <Tx text={row.value} font={theme.fontFamily} style={{ fontSize: theme.bodySize, flex: 1 }} />
-          </div>
+          <FieldRow
+            key={row.label}
+            label={row.label}
+            value={row.value}
+            labelFont={theme.fontFamily}
+            valueFont={theme.fontFamily}
+            labelSize={theme.bodySize - 1}
+            valueSize={theme.bodySize}
+            labelColor={theme.primaryColor}
+            labelWidth={180}
+          />
         ))}
       </div>
       {block.text ? (

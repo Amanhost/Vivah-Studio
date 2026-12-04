@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
-import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { FieldRow, PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
 import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 import type { SectionId } from '@/types/biodata';
@@ -21,12 +21,18 @@ function MainBlock({ block, theme }: { block: ViewBlock; theme: TemplateProps['t
         />
       ) : null}
       {block.rows.map((row) => (
-        <div key={row.label} style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
-          <div style={{ width: 120, flex: 'none' }}>
-            <Tx text={row.label} font={theme.fontFamily} style={{ fontSize: 11, color: '#5c6b62' }} />
-          </div>
-          <Tx text={row.value} font={theme.fontFamily} style={{ fontSize: theme.bodySize, flex: 1 }} />
-        </div>
+        <FieldRow
+          key={row.label}
+          label={row.label}
+          value={row.value}
+          labelFont={theme.fontFamily}
+          valueFont={theme.fontFamily}
+          labelSize={11}
+          valueSize={theme.bodySize}
+          labelColor="#5c6b62"
+          labelWidth={120}
+          gap={8}
+        />
       ))}
       {block.text ? <Tx as="p" text={block.text} font={theme.fontFamily} style={{ fontSize: theme.bodySize, lineHeight: 1.5 }} /> : null}
     </section>
