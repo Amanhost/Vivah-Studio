@@ -2,6 +2,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { PageMark, Portrait, Rule, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoHeaderDirection } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -43,6 +44,7 @@ export function ModernMinimalTemplate({ view, theme, language }: TemplateProps) 
   const width = 690;
   const name = view.name || translate(language, 'preview.yourName');
   const photoSide = theme.photoPosition;
+  const direction = photoHeaderDirection(photoSide);
 
   return (
     <TemplateShell
@@ -61,9 +63,9 @@ export function ModernMinimalTemplate({ view, theme, language }: TemplateProps) 
             <header
               style={{
                 display: 'flex',
-                flexDirection: photoSide === 'left' ? 'row-reverse' : 'row',
+                flexDirection: direction,
                 justifyContent: 'space-between',
-                alignItems: photoSide === 'center' ? 'center' : 'flex-end',
+                alignItems: photoSide === 'center' || photoSide === 'header' ? 'center' : 'flex-end',
                 gap: 24,
                 marginBottom: 28,
                 textAlign: photoSide === 'center' ? 'center' : 'left',
@@ -82,7 +84,7 @@ export function ModernMinimalTemplate({ view, theme, language }: TemplateProps) 
                 ) : null}
               </div>
               {showPhoto && view.photo ? (
-                <Portrait src={view.photo} width={frame.width} height={frame.height} radius={2} />
+                <Portrait theme={theme} src={view.photo} width={frame.width} height={frame.height} radius={2} />
               ) : null}
             </header>
           ) : (

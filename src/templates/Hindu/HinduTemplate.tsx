@@ -3,6 +3,7 @@ import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/
 import { translate } from '@/i18n';
 import { Kolam } from '@/templates/art';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -76,8 +77,8 @@ export function HinduTemplate({ view, theme, language }: TemplateProps) {
                   <Tx text={translate(language, 'doc.title')} font={theme.headingFont} style={{ fontSize: 14, color: theme.secondaryColor }} />
                 )}
                 {showPhoto && view.photo ? (
-                  <div style={{ display: 'flex', justifyContent: 'center', margin: '8px 0' }}>
-                    <Portrait src={view.photo} width={frame.width} height={frame.height} radius={4} border={`4px solid ${theme.primaryColor}`} />
+                  <div style={{ display: 'flex', justifyContent: photoFlexJustify(theme.photoPosition), margin: '8px 0' }}>
+                    <Portrait theme={theme} src={view.photo} width={frame.width} height={frame.height} radius={4} border={`4px solid ${theme.primaryColor}`} />
                   </div>
                 ) : null}
                 <Tx as="h1" text={name} font={theme.headingFont} style={{ fontSize: theme.headingSize, color: theme.primaryColor, opacity: view.name ? 1 : 0.45, lineHeight: 1.15 }} />

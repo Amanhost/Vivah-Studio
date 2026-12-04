@@ -2,6 +2,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -37,7 +38,7 @@ export function ClassicElegantTemplate({ view, theme, language }: TemplateProps)
   const showPhoto = Boolean(theme.showPhoto && view.photo);
   const width = 680;
   const name = view.name || translate(language, 'preview.yourName');
-  const align = theme.photoPosition === 'left' ? 'flex-start' : theme.photoPosition === 'right' ? 'flex-end' : 'center';
+  const align = photoFlexJustify(theme.photoPosition);
 
   return (
     <TemplateShell
@@ -66,7 +67,7 @@ export function ClassicElegantTemplate({ view, theme, language }: TemplateProps)
               {view.tagline ? <Tx text={view.tagline} font={theme.fontFamily} style={{ display: 'block', marginTop: 4, fontSize: 13 }} /> : null}
               {showPhoto && view.photo ? (
                 <div style={{ display: 'flex', justifyContent: align, marginTop: 10 }}>
-                  <Portrait src={view.photo} width={frame.width * 0.86} height={frame.height * 0.86} radius={2} border={`1px solid ${theme.borderColor}`} />
+                  <Portrait theme={theme} src={view.photo} width={frame.width * 0.86} height={frame.height * 0.86} radius={2} border={`1px solid ${theme.borderColor}`} />
                 </div>
               ) : null}
             </header>

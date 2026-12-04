@@ -5,6 +5,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { packSections } from '@/utils/pagination';
 import { A4_HEIGHT, A4_WIDTH } from '@/constants/a4';
 import type { ThemeSettings } from '@/types/theme';
+import { BiodataProfilePhoto } from '@/components/photo/BiodataProfilePhoto';
 import { fontFor } from '@/utils/theme';
 import { fill, translate } from '@/i18n';
 import type { Language } from '@/types/language';
@@ -45,27 +46,24 @@ export function Portrait({
   height,
   radius,
   border,
+  theme,
 }: {
   src: string;
   width: number;
   height: number;
   radius: number | string;
   border?: string;
+  theme?: ThemeSettings;
 }) {
   return (
-    <div
-      style={{
-        width,
-        height,
-        borderRadius: radius,
-        overflow: 'hidden',
-        border,
-        flex: 'none',
-        background: '#efe8df',
-      }}
-    >
-      <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', maxWidth: 'none' }} />
-    </div>
+    <BiodataProfilePhoto
+      src={src}
+      width={width}
+      height={height}
+      theme={theme}
+      fallbackRadius={radius}
+      fallbackBorder={border}
+    />
   );
 }
 

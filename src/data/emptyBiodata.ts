@@ -1,4 +1,5 @@
 import { SECTION_IDS, type Biodata, type EducationRecord, type SectionId } from '@/types/biodata';
+import { defaultPhotoCrop } from '@/types/photo.types';
 import { uid } from '@/utils/uid';
 
 export function createEducation(partial?: Partial<EducationRecord>): EducationRecord {
@@ -19,6 +20,7 @@ export function createEmptyBiodata(): Biodata {
       fullName: '',
       photo: null,
       photoOriginal: null,
+      photoCrop: defaultPhotoCrop(),
       gender: '',
       dateOfBirth: '',
       height: '',

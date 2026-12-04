@@ -2,6 +2,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox } from '@/templates/shell/TemplateShell';
+import { photoHeaderDirection } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockTable({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -57,14 +58,14 @@ export function RegionalTemplate({ view, theme, language }: TemplateProps) {
           <div style={{ border: theme.borderStyle === 'none' ? undefined : `8px solid ${theme.borderColor}`, height: '100%', boxSizing: 'border-box', padding: 8, position: 'relative' }}>
             <div style={{ border: `3px solid ${theme.secondaryColor}`, height: '100%', boxSizing: 'border-box', padding: '10px 12px 24px' }}>
               {pageIndex === 0 ? (
-                <header style={{ display: 'flex', justifyContent: 'space-between', gap: 8, background: theme.secondaryColor, padding: 8, marginBottom: 8 }}>
+                <header style={{ display: 'flex', justifyContent: 'space-between', gap: 8, background: theme.secondaryColor, padding: 8, marginBottom: 8, flexDirection: photoHeaderDirection(theme.photoPosition) }}>
                   <div>
                     <Tx text={translate(language, 'ornament.regional')} font={theme.headingFont} style={{ display: 'block', fontSize: 22, color: theme.primaryColor, lineHeight: 1.1 }} />
                     <Tx as="h1" text={name} font={theme.fontFamily} style={{ display: 'block', fontSize: theme.headingSize, fontWeight: 700, marginTop: 4, opacity: view.name ? 1 : 0.5 }} />
                     {view.tagline ? <Tx text={view.tagline} font={theme.fontFamily} style={{ display: 'block', marginTop: 2, fontSize: 13 }} /> : null}
                   </div>
                   {showPhoto && view.photo ? (
-                    <Portrait src={view.photo} width={frame.width * 0.82} height={frame.height * 0.82} radius={0} border={`2px solid ${theme.primaryColor}`} />
+                    <Portrait theme={theme} src={view.photo} width={frame.width * 0.82} height={frame.height * 0.82} radius={0} border={`2px solid ${theme.primaryColor}`} />
                   ) : null}
                 </header>
               ) : (

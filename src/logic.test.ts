@@ -10,6 +10,39 @@ import { validateBiodata } from '@/schemas/biodata';
 import { useBiodataStore } from '@/store/useBiodataStore';
 import { TEMPLATES } from '@/templates/registry';
 import { PLAN_DAYS, PLAN_PRICES, accessFor, applyPlan, blankEntitlement, consumeCredit } from '@/services/billing';
+import { aspectValue } from '@/types/photo.types';
+import { PHOTO_MAX_BYTES, PhotoValidationError, validatePhotoFile } from '@/utils/imageValidation';
+
+describe('photograph', () => {
+  it('accepts jpg, png, and webp and rejects other files and oversized photographs', () => {
+    expect(() => validatePhotoFile(new File([new Uint8Array(32)], 'portrait.jpg', { type: 'image/jpeg' }))).not.toThrow();
+    expect(() => validatePhotoFile(new File([new Uint8Array(32)], 'portrait.png', { type: 'image/png' }))).not.toThrow();
+    expect(() => validatePhotoFile(new File([new Uint8Array(32)], 'portrait.webp', { type: 'image/webp' }))).not.toThrow();
+    expect(() => validatePhotoFile(new File([new Uint8Array(8)], 'notes.txt', { type: 'text/plain' }))).toThrow(PhotoValidationError);
+    expect(() => validatePhotoFile(new File([new Uint8Array(PHOTO_MAX_BYTES + 1)], 'big.jpg', { type: 'image/jpeg' }))).toThrow(/photoSize/);
+  });
+
+  it('maps crop aspect ratios', () => {
+    expect(aspectValue('1:1', 100, 200)).toBe(1);
+    expect(aspectValue('3:4', 0, 0)).toBeCloseTo(0.75);
+    expect(aspectValue('4:5', 0, 0)).toBeCloseTo(0.8);
+    expect(aspectValue('2:3', 0, 0)).toBeCloseTo(2 / 3);
+    expect(aspectValue('original', 800, 400)).toBe(2);
+    expect(aspectValue('original', 0, 0)).toBeCloseTo(0.75);
+  });
+
+  it('keeps the photograph when the template changes', () => {
+    useBiodataStore.getState().startNew();
+    useBiodataStore.getState().setPersonal({
+      photo: 'data:image/jpeg;base64,cropped',
+      photoOriginal: 'data:image/jpeg;base64,original',
+    });
+    const before = useBiodataStore.getState().biodata.personal.photo;
+    TEMPLATES.forEach((template) => useBiodataStore.getState().setTemplate(template.id));
+    expect(useBiodataStore.getState().biodata.personal.photo).toBe(before);
+    expect(useBiodataStore.getState().biodata.personal.photoOriginal).toContain('original');
+  });
+});
 
 describe('calculateAge', () => {
   it('counts full years', () => {

@@ -3,6 +3,7 @@ import { A4_HEIGHT, A4_WIDTH, photoFrame, sectionTitleSize, spacingPx } from '@/
 import { translate } from '@/i18n';
 import { GeoBand } from '@/templates/art';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -75,8 +76,8 @@ export function MuslimTemplate({ view, theme, language }: TemplateProps) {
               />
             ) : null}
             {pageIndex === 0 && showPhoto && view.photo ? (
-              <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
-                <Portrait src={view.photo} width={frame.width} height={frame.height} radius="90px 90px 12px 12px" border={`3px solid ${theme.secondaryColor}`} />
+              <div style={{ display: 'flex', justifyContent: photoFlexJustify(theme.photoPosition), margin: '10px 0' }}>
+                <Portrait theme={theme} src={view.photo} width={frame.width} height={frame.height} radius="90px 90px 12px 12px" border={`3px solid ${theme.secondaryColor}`} />
               </div>
             ) : null}
             <Tx

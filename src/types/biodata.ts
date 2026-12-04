@@ -28,10 +28,15 @@ export type EmploymentType =
 
 export type Manglik = '' | 'yes' | 'no' | 'partial' | 'unknown';
 
+import type { PhotoCropState } from '@/types/photo.types';
+
 export interface PersonalInfo {
   fullName: string;
+  /** Cropped photograph shown in templates and the PDF. */
   photo: string | null;
+  /** Compressed original, kept so the crop can be redone after a template change. */
   photoOriginal: string | null;
+  photoCrop: PhotoCropState;
   gender: Gender;
   dateOfBirth: string;
   height: string;

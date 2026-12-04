@@ -8,6 +8,7 @@ import { LANGUAGE_KEY, LAST_DRAFT_KEY, UNTITLED_DRAFT } from '@/constants/storag
 import { createEducation, createEmptyBiodata, emptySheet, normalizeSectionOrder } from '@/data/emptyBiodata';
 import { createDemoBiodata } from '@/data/demoBiodata';
 import { seedFieldOrder } from '@/data/simpleFields';
+import { defaultPhotoCrop } from '@/types/photo.types';
 import { uid } from '@/utils/uid';
 
 export interface ToastMessage {
@@ -168,7 +169,14 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
     touch(set, { biodata: { ...get().biodata, sheet: next } });
   },
   setTemplate: (templateId) => touch(set, { templateId }),
-  setTheme: (patch) => touch(set, { themeOverrides: { ...get().themeOverrides, ...patch } }),
+  setTheme: (patch) => {
+    const next = { ...get().themeOverrides };
+    for (const [key, value] of Object.entries(patch) as [keyof ThemeSettings, ThemeSettings[keyof ThemeSettings] | undefined][]) {
+      if (value === undefined) delete next[key];
+      else next[key] = value as never;
+    }
+    touch(set, { themeOverrides: next });
+  },
   resetTheme: () => touch(set, { themeOverrides: {} }),
   setLanguage: (language) => {
     try {
@@ -242,7 +250,15 @@ export const useBiodataStore = create<BiodataState>((set, get) => ({
     set({
       draftId: draft.id,
       draftName: draft.name,
-      biodata: { ...draft.biodata, sheet: draft.biodata.sheet ?? emptySheet() },
+      biodata: {
+        ...draft.biodata,
+        sheet: draft.biodata.sheet ?? emptySheet(),
+        personal: {
+          ...createEmptyBiodata().personal,
+          ...draft.biodata.personal,
+          photoCrop: draft.biodata.personal.photoCrop ?? defaultPhotoCrop(),
+        },
+      },
       templateId: draft.templateId,
       themeOverrides: draft.themeOverrides,
       language: draft.language,

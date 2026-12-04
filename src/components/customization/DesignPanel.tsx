@@ -61,14 +61,37 @@ export function DesignPanel() {
         <Choice
           label={t('design.photoPosition')}
           value={theme.photoPosition}
-          disabled={!template.supportsPhotoPosition}
-          hint={template.supportsPhotoPosition ? undefined : t('hint.fixedPhoto')}
           options={[
             ['left', t('design.pos.left')],
             ['center', t('design.pos.center')],
             ['right', t('design.pos.right')],
+            ['header', t('design.pos.header')],
+            ['sidebar', t('design.pos.sidebar')],
           ]}
           onChange={(photoPosition) => setTheme({ photoPosition: photoPosition as ThemeSettings['photoPosition'] })}
+        />
+        <Choice
+          label={t('photo.shape')}
+          value={theme.photoShape ?? ''}
+          options={[
+            ['', t('photo.shape.template')],
+            ['square', t('photo.shape.square')],
+            ['rectangle', t('photo.shape.rectangle')],
+            ['circle', t('photo.shape.circle')],
+            ['rounded', t('photo.shape.rounded')],
+          ]}
+          onChange={(photoShape) => setTheme({ photoShape: (photoShape || undefined) as ThemeSettings['photoShape'] })}
+        />
+        <Choice
+          label={t('photo.frame')}
+          value={theme.photoFrame ?? ''}
+          options={[
+            ['', t('photo.shape.template')],
+            ['none', t('photo.frame.none')],
+            ['thin', t('photo.frame.thin')],
+            ['decorative', t('photo.frame.decorative')],
+          ]}
+          onChange={(photoFrame) => setTheme({ photoFrame: (photoFrame || undefined) as ThemeSettings['photoFrame'] })}
         />
         <Choice
           label={t('design.photoSize')}
@@ -112,6 +135,10 @@ export function DesignPanel() {
           ]}
           onChange={(dividerStyle) => setTheme({ dividerStyle: dividerStyle as ThemeSettings['dividerStyle'] })}
         />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={Boolean(theme.photoShadow)} onChange={(event) => setTheme({ photoShadow: event.target.checked })} />
+          {t('photo.shadow')}
+        </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={theme.showPhoto} onChange={(event) => setTheme({ showPhoto: event.target.checked })} />
           {t('design.showPhoto')}

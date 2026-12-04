@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { CheckCircle2, Download, Eye, Palette, Smartphone, LayoutTemplate, PenLine } from 'lucide-react';
+import { A4_HEIGHT, A4_WIDTH } from '@/constants/a4';
 import { SECTION_IDS } from '@/types/biodata';
 import { createDemoBiodata } from '@/data/demoBiodata';
 import { useI18n } from '@/hooks/useI18n';
@@ -9,6 +10,10 @@ import { buildViewModel } from '@/view/buildViewModel';
 import { TemplatePicker } from '@/components/templates/TemplatePicker';
 import { PricingPlans } from '@/components/pricing/PricingPlans';
 import { usePageTitle } from '@/hooks/usePageTitle';
+
+const SAMPLE_SCALE = 0.48;
+const SAMPLE_WIDTH = A4_WIDTH * SAMPLE_SCALE;
+const SAMPLE_HEIGHT = A4_HEIGHT * SAMPLE_SCALE;
 
 const FEATURES = [
   ['feature.templates.title', 'feature.templates.body', LayoutTemplate],
@@ -48,10 +53,12 @@ export function HomePage() {
             <li className="flex items-center gap-2"><CheckCircle2 size={16} /> {t('hero.print')}</li>
           </ul>
         </div>
-        <div className="relative mx-auto h-[420px] w-full max-w-md overflow-hidden rounded-[2rem] border border-ink/10 bg-white shadow-card sm:h-[540px]">
-          <p className="absolute left-4 top-4 z-10 rounded-full bg-white/90 px-3 py-1 text-xs">{t('hero.sampleLabel')}</p>
-          <div className="absolute left-0 top-0" style={{ width: 794, transform: 'scale(0.52)', transformOrigin: 'top left' }}>
-            <Sample view={view} theme={sample.defaultTheme} language={language} />
+        <div className="mx-auto" style={{ width: SAMPLE_WIDTH }}>
+          <p className="mb-2 inline-block border border-ink/15 bg-white px-2.5 py-1 text-xs text-ink/80">{t('hero.sampleLabel')}</p>
+          <div className="overflow-hidden border border-ink/10 bg-white shadow-card" style={{ width: SAMPLE_WIDTH, height: SAMPLE_HEIGHT }}>
+            <div style={{ width: A4_WIDTH, transform: `scale(${SAMPLE_SCALE})`, transformOrigin: 'top left' }}>
+              <Sample view={view} theme={sample.defaultTheme} language={language} />
+            </div>
           </div>
         </div>
       </section>

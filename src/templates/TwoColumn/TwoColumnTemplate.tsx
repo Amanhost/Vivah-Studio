@@ -4,6 +4,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 import type { SectionId } from '@/types/biodata';
 
@@ -117,7 +118,7 @@ export function TwoColumnTemplate({ view, theme, language }: TemplateProps) {
       maxHeightForPage={() => A4_HEIGHT - 72}
       renderBlock={(block) => <MainBlock block={block} theme={theme} />}
       renderPage={({ pageBlocks, pageIndex, pageCount }) => (
-        <article className="biodata-page" data-template="columns" style={{ ...pageBox(theme), display: 'flex' }}>
+        <article className="biodata-page" data-template="columns" style={{ ...pageBox(theme), display: 'flex', flexDirection: theme.photoPosition === 'right' ? 'row-reverse' : 'row' }}>
           <aside
             style={{
               width: 268,
@@ -129,7 +130,9 @@ export function TwoColumnTemplate({ view, theme, language }: TemplateProps) {
             }}
           >
             {showPhoto && view.photo ? (
-              <Portrait src={view.photo} width={frame.width} height={frame.height} radius={4} border={`3px solid ${theme.secondaryColor}`} />
+              <div style={{ display: 'flex', justifyContent: photoFlexJustify(theme.photoPosition) }}>
+                <Portrait theme={theme} src={view.photo} width={frame.width} height={frame.height} radius={4} border={`3px solid ${theme.secondaryColor}`} />
+              </div>
             ) : null}
             <Tx
               as="h1"

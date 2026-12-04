@@ -2,6 +2,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -81,8 +82,8 @@ export function RoyalGoldTemplate({ view, theme, language }: TemplateProps) {
             </div>
           )}
           {pageIndex === 0 && showPhoto && view.photo ? (
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: -28 }}>
-              <Portrait src={view.photo} width={frame.width - 10} height={frame.height - 16} radius="50%" border={`4px solid ${theme.primaryColor}`} />
+            <div style={{ display: 'flex', justifyContent: photoFlexJustify(theme.photoPosition), marginTop: -28 }}>
+              <Portrait theme={theme} src={view.photo} width={frame.width - 10} height={frame.height - 16} radius="50%" border={`4px solid ${theme.primaryColor}`} />
             </div>
           ) : null}
           <div style={{ padding: pageIndex === 0 ? '16px 48px 40px' : '22px 48px 40px' }}>

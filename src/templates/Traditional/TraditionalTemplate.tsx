@@ -3,6 +3,7 @@ import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/
 import { translate } from '@/i18n';
 import { Flourish } from '@/templates/art';
 import { PageMark, Portrait, Rule, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme, width }: { block: ViewBlock; theme: TemplateProps['theme']; width: number }) {
@@ -81,8 +82,8 @@ export function TraditionalTemplate({ view, theme, language }: TemplateProps) {
                   </div>
                 ) : null}
                 {showPhoto && view.photo ? (
-                  <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
-                    <Portrait src={view.photo} width={frame.width} height={frame.height} radius={8} border={`3px solid ${theme.secondaryColor}`} />
+                  <div style={{ display: 'flex', justifyContent: photoFlexJustify(theme.photoPosition), margin: '10px 0' }}>
+                    <Portrait theme={theme} src={view.photo} width={frame.width} height={frame.height} radius={8} border={`3px solid ${theme.secondaryColor}`} />
                   </div>
                 ) : null}
                 <Tx

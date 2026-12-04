@@ -3,6 +3,7 @@ import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/
 import { translate } from '@/i18n';
 import { FloralCorner } from '@/templates/art';
 import { PageMark, Portrait, Rule, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoFlexJustify } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -74,8 +75,9 @@ export function FloralTemplate({ view, theme, language }: TemplateProps) {
               <header style={{ textAlign: 'center', marginBottom: 8 }}>
                 <Tx text={translate(language, 'ornament.floral')} font="Great Vibes" style={{ fontSize: 28, color: theme.primaryColor }} />
                 {showPhoto && view.photo ? (
-                  <div style={{ display: 'flex', justifyContent: 'center', margin: '8px 0' }}>
+                  <div style={{ display: 'flex', justifyContent: photoFlexJustify(theme.photoPosition), margin: '8px 0' }}>
                     <Portrait
+                      theme={theme}
                       src={view.photo}
                       width={frame.width}
                       height={frame.height}

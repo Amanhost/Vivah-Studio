@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Plus, RotateCcw } from 'lucide-react';
 import { COMPLEXIONS, DIETS, GENDERS, MANGLIK, MARITAL, NAKSHATRAS, RASHIS } from '@/constants/options';
 import { emptySheet } from '@/data/emptyBiodata';
 import { fieldDef, readField, SIMPLE_FIELDS, type FieldDef, type FieldOptions } from '@/data/simpleFields';
+import { PhotoField } from '@/components/photo/PhotoField';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/hooks/useI18n';
 import { LANGUAGES, type Language } from '@/types/language';
@@ -172,6 +173,7 @@ export function SimpleForm({ onPreview }: { onPreview: () => void }) {
             {t('simple.godName')}
             <input className="mt-1 w-full rounded-2xl border border-ink/15 px-3 py-2" value={sheet.godName} placeholder="|| Shree Ganeshay Namah ||" onChange={(event) => setSheet({ godName: event.target.value })} />
           </label>
+          <PhotoField />
         </div>
       ) : null}
 

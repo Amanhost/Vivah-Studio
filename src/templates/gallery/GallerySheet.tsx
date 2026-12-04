@@ -3,6 +3,7 @@ import { A4_HEIGHT, photoFrame, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { FloralCorner } from '@/templates/art';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoFlexJustify, photoHeaderDirection } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 import type { FrameKind, GalleryStyle, HeaderKind } from '@/templates/gallery/galleryStyles';
 
@@ -156,7 +157,7 @@ export function GallerySheet({ view, theme, language, style }: TemplateProps & {
                 {style.frame === 'elephant' && theme.showDecorations ? (
                   <div style={{ display: 'flex', justifyContent: 'center' }}><Elephants color={theme.primaryColor} /></div>
                 ) : null}
-                <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', marginTop: 8 }}>
+                <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', marginTop: 8, flexDirection: photoHeaderDirection(theme.photoPosition) }}>
                   <div style={{ flex: 1, textAlign: 'center' }}>
                     {theme.showDecorations ? (
                       <Tx text={view.invocation || invocation(style.header, language)} font={theme.headingFont} style={{ display: 'block', fontSize: 13, color: theme.secondaryColor }} />
@@ -165,12 +166,12 @@ export function GallerySheet({ view, theme, language, style }: TemplateProps & {
                     <Tx as="h1" text={name} font={theme.headingFont} style={{ display: 'block', marginTop: 4, fontSize: Math.min(theme.headingSize, 30), lineHeight: 1.15, color: theme.primaryColor, opacity: view.name ? 1 : 0.55 }} />
                   </div>
                   {showPhoto && style.photo === 'side' && view.photo ? (
-                    <Portrait src={view.photo} width={frame.width} height={frame.height} radius={4} border={`3px solid ${theme.secondaryColor}`} />
+                    <Portrait theme={theme} src={view.photo} width={frame.width} height={frame.height} radius={4} border={`3px solid ${theme.secondaryColor}`} />
                   ) : null}
                 </div>
                 {showPhoto && style.photo === 'circle' && view.photo ? (
-                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
-                    <Portrait src={view.photo} width={frame.width} height={frame.height} radius="50%" border={`4px solid ${theme.secondaryColor}`} />
+                  <div style={{ display: 'flex', justifyContent: photoFlexJustify(theme.photoPosition), marginTop: 8 }}>
+                    <Portrait theme={theme} src={view.photo} width={frame.width} height={frame.height} radius="50%" border={`4px solid ${theme.secondaryColor}`} />
                   </div>
                 ) : null}
               </header>

@@ -2,6 +2,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, sectionTitleSize, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoHeaderDirection } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -34,14 +35,14 @@ export function ProfessionalTemplate({ view, theme, language }: TemplateProps) {
   const showPhoto = Boolean(theme.showPhoto && view.photo);
   const width = 680;
   const name = view.name || translate(language, 'preview.yourName');
-  const reverse = theme.photoPosition === 'left';
+  const direction = photoHeaderDirection(theme.photoPosition);
 
   return (
     <TemplateShell
       blocks={view.blocks}
       measureWidth={width}
       gap={gap}
-      budgetKey={`professional-${gap}-${showPhoto}-${reverse}-${theme.bodySize}`}
+      budgetKey={`professional-${gap}-${showPhoto}-${direction}-${theme.photoSize}-${theme.bodySize}`}
       maxHeightForPage={(page) => A4_HEIGHT - 70 - (page === 0 ? 150 : 48)}
       renderBlock={(block) => <BlockView block={block} theme={theme} />}
       renderPage={({ pageBlocks, pageIndex, pageCount }) => (
@@ -49,14 +50,14 @@ export function ProfessionalTemplate({ view, theme, language }: TemplateProps) {
           <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 10, background: theme.primaryColor }} />
           <div style={{ padding: '32px 36px 36px 32px' }}>
             {pageIndex === 0 ? (
-              <header style={{ display: 'flex', flexDirection: reverse ? 'row-reverse' : 'row', justifyContent: 'space-between', gap: 18, marginBottom: 16, alignItems: 'center' }}>
+              <header style={{ display: 'flex', flexDirection: direction, justifyContent: 'space-between', gap: 18, marginBottom: 16, alignItems: 'center' }}>
                 <div style={{ textAlign: theme.photoPosition === 'center' ? 'center' : 'left', flex: 1 }}>
                   <Tx text={translate(language, 'doc.title')} font={theme.fontFamily} style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: theme.secondaryColor }} />
                   <Tx as="h1" text={name} font={theme.headingFont} style={{ display: 'block', fontSize: theme.headingSize, lineHeight: 1.05, marginTop: 4, opacity: view.name ? 1 : 0.45 }} />
                   {view.tagline ? <Tx text={view.tagline} font={theme.fontFamily} style={{ display: 'block', marginTop: 8, fontSize: 13 }} /> : null}
                 </div>
                 {showPhoto && view.photo ? (
-                  <Portrait src={view.photo} width={frame.width} height={frame.height} radius={6} />
+                  <Portrait theme={theme} src={view.photo} width={frame.width} height={frame.height} radius={6} />
                 ) : null}
               </header>
             ) : (

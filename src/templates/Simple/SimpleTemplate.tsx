@@ -2,6 +2,7 @@ import type { ViewBlock } from '@/view/buildViewModel';
 import { A4_HEIGHT, photoFrame, spacingPx } from '@/constants/a4';
 import { translate } from '@/i18n';
 import { PageMark, Portrait, TemplateShell, Tx, pageBox, stackBlocks } from '@/templates/shell/TemplateShell';
+import { photoLeadDirection } from '@/utils/photoLayout';
 import type { TemplateProps } from '@/templates/types';
 
 function BlockView({ block, theme }: { block: ViewBlock; theme: TemplateProps['theme'] }) {
@@ -43,14 +44,14 @@ export function SimpleTemplate({ view, theme, language }: TemplateProps) {
   const showPhoto = Boolean(theme.showPhoto && view.photo);
   const width = 730;
   const name = view.name || translate(language, 'preview.yourName');
-  const photoFirst = theme.photoPosition !== 'right';
+  const direction = photoLeadDirection(theme.photoPosition);
 
   return (
     <TemplateShell
       blocks={view.blocks}
       measureWidth={width}
       gap={gap}
-      budgetKey={`simple-${gap}-${showPhoto}-${photoFirst}-${theme.bodySize}`}
+      budgetKey={`simple-${gap}-${showPhoto}-${direction}-${theme.photoSize}-${theme.bodySize}`}
       maxHeightForPage={(page) => A4_HEIGHT - 58 - (page === 0 ? 78 : 32)}
       renderBlock={(block) => <BlockView block={block} theme={theme} />}
       renderPage={({ pageBlocks, pageIndex, pageCount }) => (
@@ -59,8 +60,8 @@ export function SimpleTemplate({ view, theme, language }: TemplateProps) {
             <div style={{ position: 'absolute', inset: 8, border: `1px solid ${theme.borderColor}`, pointerEvents: 'none' }} />
           ) : null}
           {pageIndex === 0 ? (
-            <header style={{ display: 'flex', flexDirection: photoFirst ? 'row' : 'row-reverse', gap: 12, alignItems: 'center', marginBottom: 8, justifyContent: theme.photoPosition === 'center' ? 'center' : 'flex-start' }}>
-              {showPhoto && view.photo ? <Portrait src={view.photo} width={frame.width * 0.78} height={frame.height * 0.78} radius={2} /> : null}
+            <header style={{ display: 'flex', flexDirection: direction, gap: 12, alignItems: 'center', marginBottom: 8, justifyContent: theme.photoPosition === 'center' || theme.photoPosition === 'header' ? 'center' : 'flex-start' }}>
+              {showPhoto && view.photo ? <Portrait theme={theme} src={view.photo} width={frame.width * 0.78} height={frame.height * 0.78} radius={2} /> : null}
               <div>
                 <Tx text={translate(language, 'doc.title')} font={theme.fontFamily} style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' }} />
                 <Tx as="h1" text={name} font={theme.headingFont} style={{ fontSize: theme.headingSize, lineHeight: 1.05, opacity: view.name ? 1 : 0.45 }} />

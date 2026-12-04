@@ -1,4 +1,6 @@
-export type PhotoPosition = 'left' | 'center' | 'right';
+export type PhotoPosition = 'left' | 'center' | 'right' | 'header' | 'sidebar';
+export type PhotoShape = 'square' | 'rectangle' | 'circle' | 'rounded';
+export type PhotoFrame = 'none' | 'thin' | 'decorative';
 export type PhotoSize = 'sm' | 'md' | 'lg';
 export type SectionSpacing = 'compact' | 'normal' | 'relaxed';
 export type BorderStyle = 'none' | 'solid' | 'double' | 'ornate';
@@ -16,6 +18,10 @@ export interface ThemeSettings {
   headingSize: number;
   photoPosition: PhotoPosition;
   photoSize: PhotoSize;
+  /** Unset means the template's own frame is used. */
+  photoShape?: PhotoShape;
+  photoFrame?: PhotoFrame;
+  photoShadow?: boolean;
   sectionSpacing: SectionSpacing;
   borderStyle: BorderStyle;
   dividerStyle: DividerStyle;

@@ -31,6 +31,7 @@ export const LivePreview = forwardRef<PreviewHandle, { onNeedForm?: () => void }
   const order = useBiodataStore((state) => state.sectionOrder);
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const allowFitRef = useRef(true);
   const [zoom, setZoom] = useState(0.72);
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(0);
@@ -57,6 +58,7 @@ export const LivePreview = forwardRef<PreviewHandle, { onNeedForm?: () => void }
     const node = scrollerRef.current;
     if (!node) return;
     const fit = () => {
+      if (!allowFitRef.current) return;
       const next = Math.min(1, Math.max(0.35, (node.clientWidth - 28) / A4_WIDTH));
       setZoom(next);
     };
@@ -68,12 +70,14 @@ export const LivePreview = forwardRef<PreviewHandle, { onNeedForm?: () => void }
 
   async function withFullSize<T>(action: () => Promise<T>) {
     const previous = zoom;
+    allowFitRef.current = false;
     flushSync(() => setZoom(1));
     await nextFrame();
     await nextFrame();
     try {
       return await action();
     } finally {
+      allowFitRef.current = true;
       flushSync(() => setZoom(previous));
     }
   }
@@ -105,11 +109,9 @@ export const LivePreview = forwardRef<PreviewHandle, { onNeedForm?: () => void }
     const state = useBiodataStore.getState();
     setBusy(true);
     try {
-      await withFullSize(async () => {
-        const pages = Array.from(rootRef.current?.querySelectorAll('.biodata-page') ?? []) as HTMLElement[];
-        if (!pages.length) throw new Error('empty');
-        await downloadBiodataPdf(pages, state.biodata.personal.fullName);
-      });
+      const pages = Array.from(rootRef.current?.querySelectorAll('.biodata-page') ?? []) as HTMLElement[];
+      if (!pages.length) throw new Error('empty');
+      await downloadBiodataPdf(pages, state.biodata.personal.fullName);
       settleCredit(access.consumeCredit);
       useBiodataStore.getState().toast(t('toast.downloaded'), 'success');
     } catch {
